@@ -1,0 +1,17 @@
+# Copy this file to local.properties (which is gitignored) and fill in optional values.
+# Leave EVENT_PSK and MQTT_* blank for offline-only builds using legacy v1 control packets.
+
+# Path to your local Android SDK (usually managed by Android Studio)
+sdk.dir=/path/to/Android/Sdk
+
+# Optional event-scoped pre-shared key enabling v2 HMAC-SHA256 authenticated packets (24 B)
+# Generate a strong random string per event, e.g.: openssl rand -base64 24
+EVENT_PSK=
+
+# Optional EMQX / TLS MQTT fallback configuration (port 8883)
+# Note: BuildConfig strings are extractable from compiled APKs; pair with scoped broker ACLs.
+MQTT_HOST=
+MQTT_PORT=8883
+MQTT_USERNAME=
+MQTT_PASSWORD=
+MQTT_TOPIC_PREFIX=rad

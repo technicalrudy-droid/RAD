@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">RAD</string>
+    <string name="widget_4x2_label">RAD Control (4x2)</string>
+    <string name="widget_4x2_desc">Channel, arm toggle, talk shortcut, ping, and stop/ack controls.</string>
+    <string name="widget_2x2_label">RAD Quick Ping (2x2)</string>
+    <string name="widget_2x2_desc">Compact one-tap ping, channel cycle, arm toggle, and RAD launch tile.</string>
+    <string name="widget_arm_cd">Toggle armed state</string>
+    <string name="widget_open_cd">Open RAD</string>
+    <string name="widget_ping_cd">Send ping</string>
+    <string name="widget_stop_cd">Stop alert and send ack</string>
+</resources>

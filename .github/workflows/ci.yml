@@ -1,0 +1,188 @@
+name: CI & Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    # GitHub ignores paths-ignore on tag pushes; doc-only main edits skip runner usage.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+
+permissions:
+  contents: read
+
+jobs:
+  security-and-core:
+    name: Secret Scan & Core Protocol Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      # Free on personal GitHub accounts (private or public); org repos require GITLEAKS_LICENSE.
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Run pure-JVM :core-protocol tests
+        run: ./gradlew :core-protocol:test --no-daemon
+
+  android-build:
+    name: Offline Android Build, Test & Lint
+    runs-on: ubuntu-latest
+    needs: security-and-core
+    env:
+      EVENT_PSK: ""
+      MQTT_HOST: ""
+      MQTT_PORT: "8883"
+      MQTT_USERNAME: ""
+      MQTT_PASSWORD: ""
+      MQTT_TOPIC_PREFIX: "rad"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Test, lint, and build debug APK
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --no-daemon
+
+      - name: Prepare Android artifact and checksum
+        run: |
+          mkdir -p dist-android
+          cp app/build/outputs/apk/debug/app-debug.apk dist-android/RAD-android-debug.apk
+          cd dist-android
+          sha256sum RAD-android-debug.apk > SHA256SUMS-android.txt
+          cat SHA256SUMS-android.txt
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: rad-android
+          path: dist-android/*
+          if-no-files-found: error
+
+  rust-windows:
+    name: Native Rust Desktop (Windows)
+    runs-on: windows-latest
+    needs: security-and-core
+    env:
+      RAD_EVENT_PSK: ""
+      RAD_MQTT_HOST: ""
+      RAD_MQTT_PORT: "8883"
+      RAD_MQTT_USERNAME: ""
+      RAD_MQTT_PASSWORD: ""
+      RAD_MQTT_TOPIC_PREFIX: "rad"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test and build single-file RAD.exe
+        shell: pwsh
+        run: |
+          cargo test --manifest-path desktop-rust/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw "Rust Windows tests failed" }
+          cargo build --release --manifest-path desktop-rust/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw "Rust Windows release build failed" }
+          New-Item -ItemType Directory -Force -Path dist-rust-windows | Out-Null
+          Copy-Item desktop-rust/target/release/RAD.exe dist-rust-windows/RAD-windows-x64.exe
+          $h = (Get-FileHash dist-rust-windows/RAD-windows-x64.exe -Algorithm SHA256).Hash.ToLower()
+          "$h  RAD-windows-x64.exe" | Set-Content dist-rust-windows/SHA256SUMS-rust-windows.txt
+
+      - name: Upload native Windows RAD.exe
+        uses: actions/upload-artifact@v7
+        with:
+          name: rad-rust-windows
+          path: dist-rust-windows/*
+          if-no-files-found: error
+
+  rust-linux:
+    name: Native Rust Desktop (Linux)
+    runs-on: ubuntu-latest
+    needs: security-and-core
+    env:
+      RAD_EVENT_PSK: ""
+      RAD_MQTT_HOST: ""
+      RAD_MQTT_PORT: "8883"
+      RAD_MQTT_USERNAME: ""
+      RAD_MQTT_PASSWORD: ""
+      RAD_MQTT_TOPIC_PREFIX: "rad"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install Linux system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libxkbcommon-dev libssl-dev libasound2-dev libpipewire-0.3-dev libpulse-dev libdbus-1-dev pkg-config clang
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test and build single native Linux binary
+        run: |
+          cargo test --manifest-path desktop-rust/Cargo.toml
+          cargo build --release --manifest-path desktop-rust/Cargo.toml
+          mkdir -p dist-rust-linux
+          cp desktop-rust/target/release/RAD dist-rust-linux/RAD-linux-x64
+          cd dist-rust-linux
+          sha256sum RAD-linux-x64 > SHA256SUMS-rust-linux.txt
+
+      - name: Upload native Linux RAD binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: rad-rust-linux
+          path: dist-rust-linux/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    runs-on: ubuntu-latest
+    needs: [android-build, rust-windows, rust-linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Combine checksums and publish release
+        run: |
+          cd release-assets
+          cat SHA256SUMS-*.txt > SHA256SUMS.txt
+          rm -f SHA256SUMS-*.txt
+          gh release create "${GITHUB_REF_NAME}" --title "RAD ${GITHUB_REF_NAME}" --generate-notes *
