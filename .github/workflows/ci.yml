@@ -183,6 +183,13 @@ jobs:
       - name: Combine checksums and publish release
         run: |
           cd release-assets
+          ls -la
           cat SHA256SUMS-*.txt > SHA256SUMS.txt
           rm -f SHA256SUMS-*.txt
-          gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --title "RAD ${GITHUB_REF_NAME}" --generate-notes *
+          mapfile -t assets < <(find . -maxdepth 1 -type f | sort)
+          echo "Publishing assets: ${assets[*]}"
+          if gh release view "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "${assets[@]}" --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "${assets[@]}" --repo "${GITHUB_REPOSITORY}" --title "RAD ${GITHUB_REF_NAME}" --generate-notes
+          fi
