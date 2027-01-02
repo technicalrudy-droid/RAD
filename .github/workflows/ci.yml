@@ -185,4 +185,4 @@ jobs:
           cd release-assets
           cat SHA256SUMS-*.txt > SHA256SUMS.txt
           rm -f SHA256SUMS-*.txt
-          gh release create "${GITHUB_REF_NAME}" --title "RAD ${GITHUB_REF_NAME}" --generate-notes *
+          gh release create "${GITHUB_REF_NAME}" --repo "${GITHUB_REPOSITORY}" --title "RAD ${GITHUB_REF_NAME}" --generate-notes *
