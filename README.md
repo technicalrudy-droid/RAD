@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="RAD.png" width="160" alt="RAD icon" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://i.postimg.cc/HkfCM52n/RAD-logo-white.png" />
+    <source media="(prefers-color-scheme: light)" srcset="https://i.postimg.cc/7Zpyz7Vr/RAD-logo-black.png" />
+    <img src="https://i.postimg.cc/7Zpyz7Vr/RAD-logo-black.png" width="320" alt="RAD logo" />
+  </picture>
 </p>
 
 # RAD
