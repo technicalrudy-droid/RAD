@@ -9,7 +9,7 @@ val SurfaceIdle = Color(0xFF161616)
 val SurfaceMuted = Color(0xFF101010)
 val SurfacePressed = Color(0xFF222225)
 
-val BorderIdle = Color(0xFF2F2F33)
+val BorderIdle = Color(0xFF323234)
 val BorderMuted = Color(0xFF222226)
 val BorderActive = Color(0xFFFFFFFF)
 

@@ -212,11 +212,11 @@ fun RadScreen(
                 .widthIn(max = 480.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
-            // 1. TOP ROW (~14.5% height): CH (tap cycle, hold/pen edit) | ID | LINK
+            // 1. TOP ROW (15% height): CH (tap cycle, hold/pen edit) | ID | LINK
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(0.145f),
+                    .weight(0.15f),
                 horizontalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 val topBg = if (isMutedIdle) SurfaceMuted else SurfaceIdle
@@ -327,7 +327,7 @@ fun RadScreen(
                                 color = topText,
                                 fontFamily = PixelFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = if (mqConnected) 8.sp else 9.sp,
+                                fontSize = if (mqConnected) 9.5.sp else 10.5.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -346,7 +346,7 @@ fun RadScreen(
             val pttBg by animateColorAsState(
                 targetValue = when {
                     showingTx -> PrimaryRed
-                    rxActive -> PrimaryGreen
+                    rxActive -> PrimaryYellow
                     isMutedIdle -> SurfaceMuted
                     else -> SurfaceIdle
                 },
@@ -376,7 +376,7 @@ fun RadScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(0.435f)
+                    .weight(0.44f)
                     .clip(mainShape)
                     .background(pttBg)
                     .border(BorderStroke(borderWidth, pttBorder), mainShape)
@@ -429,8 +429,8 @@ fun RadScreen(
                                 )
                                 PixelWaveformBars(
                                     heights = wavePattern,
-                                    color = TextWhite,
-                                    dimColor = TextWhite.copy(alpha = 0.30f),
+                                    color = TextDark,
+                                    dimColor = TextDark.copy(alpha = 0.30f),
                                     modifier = Modifier.width(68.dp).height(56.dp),
                                 )
                             }
@@ -447,8 +447,8 @@ fun RadScreen(
                                 )
                                 PixelWaveformBars(
                                     heights = wavePattern,
-                                    color = TextWhite,
-                                    dimColor = TextWhite.copy(alpha = 0.30f),
+                                    color = TextDark,
+                                    dimColor = TextDark.copy(alpha = 0.30f),
                                     modifier = Modifier.width(68.dp).height(56.dp),
                                 )
                             }
@@ -484,7 +484,8 @@ fun RadScreen(
                         else -> "HOLD TO TALK"
                     }
                     val mainColor = when {
-                        showingTx || rxActive -> TextWhite
+                        showingTx -> TextWhite
+                        rxActive -> TextDark
                         bleOnly || !state.micGranted -> PrimaryYellow
                         isMutedIdle -> TextMuted
                         else -> TextPrimary
@@ -498,7 +499,8 @@ fun RadScreen(
                         else -> "${state.channelLabel} · ADPCM 8K"
                     }
                     val subColor = when {
-                        showingTx || rxActive -> TextWhite.copy(alpha = 0.90f)
+                        showingTx -> TextWhite.copy(alpha = 0.90f)
+                        rxActive -> TextDarkSub
                         !state.micGranted -> TextPrimary
                         else -> TextMuted
                     }
@@ -507,8 +509,8 @@ fun RadScreen(
                         text = mainText,
                         color = mainColor,
                         fontFamily = PixelFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 19.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 21.sp,
                         letterSpacing = 0.4.sp,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
@@ -519,8 +521,8 @@ fun RadScreen(
                         text = subText,
                         color = subColor,
                         fontFamily = PixelFontFamily,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.5.sp,
                         letterSpacing = 0.3.sp,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
@@ -618,8 +620,8 @@ fun RadScreen(
                             },
                             color = fg,
                             fontFamily = PixelFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 18.sp,
                             letterSpacing = 0.4.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -633,8 +635,8 @@ fun RadScreen(
                         },
                         color = sub,
                         fontFamily = PixelFontFamily,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 11.sp,
                         letterSpacing = 0.3.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -642,11 +644,11 @@ fun RadScreen(
                 }
             }
 
-            // 4. BOTTOM ROW (~22% height): STOP / ACK | ARM / MUTE
+            // 4. BOTTOM ROW (21% height): STOP / ACK | ARM / MUTE
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(0.22f),
+                    .weight(0.21f),
                 horizontalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 val ackActive = showAckFlash || showLocalStopFlash
@@ -716,8 +718,8 @@ fun RadScreen(
                             text = if (ackActive) "ACK SENT" else "STOP / ACK",
                             color = fg,
                             fontFamily = PixelFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.sp,
                             letterSpacing = 0.3.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -732,8 +734,8 @@ fun RadScreen(
                             },
                             color = sub,
                             fontFamily = PixelFontFamily,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 11.sp,
                             letterSpacing = 0.3.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -833,8 +835,8 @@ fun RadScreen(
                             },
                             color = fg,
                             fontFamily = PixelFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 14.5.sp,
                             letterSpacing = 0.4.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -847,8 +849,8 @@ fun RadScreen(
                             },
                             color = sub,
                             fontFamily = PixelFontFamily,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 11.sp,
                             letterSpacing = 0.3.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -926,8 +928,8 @@ private fun SlotSelectorButton(
                 text = topLabel,
                 color = subColor,
                 fontFamily = PixelFontFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 11.sp,
                 letterSpacing = 0.8.sp,
                 maxLines = 1,
             )
@@ -935,8 +937,8 @@ private fun SlotSelectorButton(
                 text = valueLabel,
                 color = textColor,
                 fontFamily = PixelFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 16.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1003,14 +1005,15 @@ private fun SlotSelectorModal(
                     text = title,
                     color = TextPrimary,
                     fontFamily = PixelFontFamily,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     fontSize = 18.sp,
                 )
                 Text(
                     text = "CLOSE",
                     color = TextMuted,
                     fontFamily = PixelFontFamily,
-                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 11.5.sp,
                     modifier = Modifier
                         .clip(RoundedCornerShape(0.dp))
                         .border(BorderStroke(1.dp, BorderIdle), RoundedCornerShape(0.dp))
@@ -1048,7 +1051,7 @@ private fun SlotSelectorModal(
                                 color = if (isSelected) TextDark else TextPrimary,
                                 fontFamily = PixelFontFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 13.sp,
+                                fontSize = 15.sp,
                             )
                             if (subTag.isNotEmpty()) {
                                 Text(
@@ -1101,7 +1104,7 @@ private fun SlotSelectorModal(
                                     text = "LABEL (OPT)",
                                     color = TextMutedSub,
                                     fontFamily = PixelFontFamily,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                 )
                             }
                             BasicTextField(
@@ -1115,8 +1118,8 @@ private fun SlotSelectorModal(
                                 textStyle = TextStyle(
                                     color = TextPrimary,
                                     fontFamily = PixelFontFamily,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold,
                                 ),
                                 cursorBrush = SolidColor(TextWhite),
                                 modifier = Modifier.fillMaxWidth(),

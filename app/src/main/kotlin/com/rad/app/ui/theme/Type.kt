@@ -8,12 +8,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.rad.app.R
 
-/** Bundled SIL OFL pixel font (`Silkscreen`) used across Android and Desktop. */
+/** Bundled Inter font family matching the desktop GUI. */
 val PixelFontFamily = FontFamily(
-    Font(resId = R.font.silkscreen_regular, weight = FontWeight.Normal),
-    Font(resId = R.font.silkscreen_regular, weight = FontWeight.SemiBold),
-    Font(resId = R.font.silkscreen_bold, weight = FontWeight.Bold),
-    Font(resId = R.font.silkscreen_bold, weight = FontWeight.ExtraBold),
+    Font(resId = R.font.inter_regular, weight = FontWeight.Normal),
+    Font(resId = R.font.inter_semibold, weight = FontWeight.SemiBold),
+    Font(resId = R.font.inter_bold, weight = FontWeight.Bold),
+    Font(resId = R.font.inter_extrabold, weight = FontWeight.ExtraBold),
 )
 
 // Retained alias for existing screen call sites
