@@ -21,8 +21,6 @@
   <img src="https://img.shields.io/badge/License-MIT-007EC6?style=for-the-badge" alt="License" />
 </p>
 
-> **Note:** Dynamic GitHub Actions status badges referencing `<owner>/<repo>` won't render publicly while this repo is private, so the badge above is static for now.
-
 ---
 
 RAD is built for situations where you just want a couple of nearby devices to ping each other or push quick voice without needing cell service or a cloud account. Leave the MQTT credentials empty and everything stays local on your network or over radio; wire in a broker later if you want WAN fallback.
